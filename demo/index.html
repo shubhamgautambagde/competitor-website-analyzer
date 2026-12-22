@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Website Analyzer — Live Demo</title>
+<meta name="description" content="Compare your website with competitors side by side: sample traffic, keywords, backlinks, content gaps, charts and exports. Core PHP 8.3 + MySQL.">
+<style>
+:root{--bg:#06121f;--bg2:#0a1d31;--card:#0d2438;--card2:#102c44;--line:rgba(125,211,252,.18);--text:#eef7ff;--muted:#a9c3d8;--cyan:#22d3ee;--lime:#a3e635;--violet:#818cf8;--amber:#fbbf24;--rose:#fb7185;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(34,211,238,.22),transparent 60%),radial-gradient(800px 500px at -10% 20%,rgba(129,140,248,.18),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg));color:var(--text);line-height:1.6}
+a{color:var(--cyan)}button{font:inherit;cursor:pointer}input,select{font:inherit}
+.wrap{max-width:1180px;margin-left:auto;margin-right:auto;padding-left:clamp(18px,4vw,40px);padding-right:clamp(18px,4vw,40px)}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(6,18,31,.72);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text);text-decoration:none;font-size:1.05rem}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--lime));display:grid;place-items:center;color:#04202b;flex:none}
+.nav-links{display:flex;gap:22px;margin-left:auto}.nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}.nav-links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--lime));color:#04202b;box-shadow:0 10px 30px rgba(34,211,238,.35)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+.btn-sm{padding:8px 16px;font-size:.9rem}.btn-danger{background:rgba(251,113,133,.14);color:#fda4af;border:1px solid rgba(251,113,133,.4)}
+#menuBtn{display:none;margin-left:auto;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px}
+.hero{padding-top:72px;padding-bottom:56px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.35);color:#d9f99d;border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;margin:18px 0 16px;letter-spacing:-.02em}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:1.12rem;max-width:34rem}.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.hero-note{color:var(--muted);font-size:.9rem;margin-top:16px}
+.mock{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.mock-bar{display:flex;gap:7px;margin-bottom:18px}.mock-bar span{width:11px;height:11px;border-radius:50%}
+.mock h3{margin:0 0 4px;font-size:1rem}.mock .sub{color:var(--muted);font-size:.85rem;margin:0 0 16px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:.85rem;margin:10px 0}
+.bar-track{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.bar-fill{height:100%;border-radius:999px}
+.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.mock-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px}.mock-stat b{font-size:1.15rem;display:block}.mock-stat span{color:var(--muted);font-size:.78rem}
+section{padding-top:56px;padding-bottom:56px}h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0 0 10px;letter-spacing:-.01em}
+.section-lead{color:var(--muted);max-width:46rem;margin:0 0 30px}
+.card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(34,211,238,.13);color:var(--cyan);margin-bottom:14px}
+.card h3{margin:0 0 8px}.card p{color:var(--muted);margin:0}
+.tool-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.badge{display:inline-block;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fde68a;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+input[type=text],input[type=search],select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;outline:none}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.22)}
+select option{color:#0b1c2c}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.comp-row{display:flex;gap:10px;margin-bottom:10px}.comp-row input{flex:1}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+td.best{color:var(--lime);font-weight:800}.you-tag{background:rgba(34,211,238,.16);color:#a5f3fc;border-radius:6px;padding:1px 7px;font-size:.75rem;font-weight:700;margin-left:6px}
+.table-scroll{overflow-x:auto}
+.donut-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.donut{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut-hole{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-size:.8rem;color:var(--muted);padding:8px}
+.legend{list-style:none;margin:0;padding:0}.legend li{display:flex;gap:9px;align-items:center;margin:7px 0;color:var(--muted);font-size:.92rem}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.pill-easy{background:rgba(163,230,53,.15);color:#bef264}.pill-med{background:rgba(251,191,36,.15);color:#fcd34d}.pill-hard{background:rgba(251,113,133,.15);color:#fda4af}
+.saved-item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.saved-item small{color:var(--muted);display:block}
+.price-card{position:relative}.price{font-size:2.4rem;font-weight:800;margin:10px 0 2px}.price span{font-size:.95rem;color:var(--muted);font-weight:600}
+.price-card ul{list-style:none;padding:0;margin:18px 0 24px;color:var(--muted)}.price-card li{margin:9px 0;padding-left:26px;position:relative}
+.price-card li::before{content:"✓";position:absolute;left:0;color:var(--lime);font-weight:800}
+.pop{border-color:rgba(163,230,53,.55);box-shadow:0 18px 50px rgba(163,230,53,.12)}
+.pop-tag{position:absolute;top:-13px;right:20px;background:linear-gradient(135deg,var(--cyan),var(--lime));color:#04202b;font-weight:800;font-size:.78rem;border-radius:999px;padding:4px 13px}
+.faq-item{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:rgba(255,255,255,.03);overflow:hidden}
+.faq-q{width:100%;text-align:left;background:none;border:0;color:var(--text);font-weight:700;padding:18px 20px;display:flex;justify-content:space-between;gap:14px}
+.faq-a{display:none;padding:0 20px 18px;color:var(--muted)}.faq-item.open .faq-a{display:block}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#0e2a42;border:1px solid var(--cyan);color:var(--text);border-radius:14px;padding:13px 20px;z-index:99;transition:transform .25s;max-width:min(92vw,520px);box-shadow:0 18px 45px rgba(0,0,0,.5);font-weight:600}
+#toast.show{transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding-top:36px;padding-bottom:44px;color:var(--muted);font-size:.92rem}
+.footer-in{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.muted{color:var(--muted)}.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px}.grid3,.grid2,.form-grid{grid-template-columns:1fr}
+.nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:rgba(6,18,31,.97);padding:18px clamp(18px,4vw,40px);border-bottom:1px solid var(--line)}
+.nav-links.open{display:flex}#menuBtn{display:block}.nav-cta{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap nav-in">
+  <a class="logo" href="#top"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg></span>Competitor Analyzer</a>
+  <button id="menuBtn" aria-label="Open menu" aria-expanded="false">☰ Menu</button>
+  <div class="nav-links" id="navLinks">
+    <a href="#tool">Live Tool</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <a href="https://github.com/shubhamgautambagde/competitor-website-analyzer" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <a class="btn btn-primary btn-sm nav-cta" href="#tool">Try the demo</a>
+</div></nav>
+
+<header class="wrap hero" id="top">
+  <div>
+    <span class="eyebrow">● Working interactive demo</span>
+    <h1>See exactly where rivals are winning — <span class="grad">and where you can take the lead.</span></h1>
+    <p class="lead">Enter your domain and up to five competitors. Get a side-by-side comparison, traffic-share chart, keyword-gap opportunities and exportable reports — right in your browser.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#tool">Analyze competitors →</a>
+      <button class="btn btn-ghost" id="heroSampleBtn" type="button">Load sample analysis</button>
+    </div>
+    <p class="hero-note">Demo metrics are clearly labeled sample data. The full PHP app fetches real public pages; traffic, keyword and backlink figures need a licensed data API (see FAQ).</p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mock-bar"><span style="background:#fb7185"></span><span style="background:#fbbf24"></span><span style="background:#a3e635"></span></div>
+    <h3>Traffic share <span class="badge">Sample</span></h3>
+    <p class="sub">yourstore.example vs. three competitors</p>
+    <div class="bar-row"><span>yourstore</span><div class="bar-track"><div class="bar-fill" style="width:46%;background:linear-gradient(90deg,#22d3ee,#a3e635)"></div></div><b>46%</b></div>
+    <div class="bar-row"><span>rivalone</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:#818cf8"></div></div><b>72%</b></div>
+    <div class="bar-row"><span>rivaltwo</span><div class="bar-track"><div class="bar-fill" style="width:58%;background:#fbbf24"></div></div><b>58%</b></div>
+    <div class="bar-row"><span>rivalthree</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:#fb7185"></div></div><b>31%</b></div>
+    <div class="mock-grid">
+      <div class="mock-stat"><b>128</b><span>Keyword gaps found</span></div>
+      <div class="mock-stat"><b>84/100</b><span>Best content score</span></div>
+      <div class="mock-stat"><b>CSV</b><span>One-click export</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="tool">
+  <div class="tool-head"><h2>Competitor comparison tool</h2><span class="badge">Sample metrics — simulation</span></div>
+  <p class="section-lead">Everything below works client-side: add or remove competitors, run the analysis, filter keyword gaps, save analyses in your browser and export CSV or JSON. Numbers are deterministic sample estimates for demonstration, not live measurements.</p>
+
+  <div class="card">
+    <div class="form-grid">
+      <div>
+        <label for="ownDomain">Your domain</label>
+        <input type="text" id="ownDomain" placeholder="yourstore.example" autocomplete="off">
+        <p class="muted" style="font-size:.88rem">Use any domain name — the demo generates labeled sample metrics from it.</p>
+      </div>
+      <div>
+        <label>Competitor domains (1–5)</label>
+        <div id="compList"></div>
+        <button class="btn btn-ghost btn-sm" id="addCompBtn" type="button">+ Add competitor</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="analyzeBtn" type="button">Run analysis</button>
+      <button class="btn btn-ghost" id="sampleBtn" type="button">Load sample data</button>
+      <button class="btn btn-ghost" id="saveBtn" type="button">Save analysis</button>
+      <button class="btn btn-ghost" id="exportCsvBtn" type="button">Export CSV</button>
+      <button class="btn btn-ghost" id="exportJsonBtn" type="button">Export JSON</button>
+      <button class="btn btn-danger" id="resetBtn" type="button">Reset</button>
+    </div>
+    <p id="toolStatus" class="muted" role="status" style="margin:16px 0 0"></p>
+  </div>
+
+  <div id="results" hidden>
+    <div class="grid2" style="margin-top:22px">
+      <div class="card">
+        <h3>Monthly traffic (sample)</h3>
+        <p class="muted" style="margin-bottom:16px">Estimated visits per month, simulated for this demo.</p>
+        <div id="trafficBars"></div>
+      </div>
+      <div class="card">
+        <h3>Traffic share (sample)</h3>
+        <p class="muted" style="margin-bottom:16px">Your slice of the combined competitor set.</p>
+        <div class="donut-wrap"><div class="donut" id="donut"><div class="donut-hole" id="donutHole"></div></div><ul class="legend" id="donutLegend"></ul></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>Side-by-side comparison <span class="badge">Sample data</span></h3>
+      <p class="muted">Best value in each column is highlighted. Real traffic, keyword and backlink data requires a licensed API in the full app.</p>
+      <div class="table-scroll"><table id="compareTable"></table></div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <div class="tool-head"><h3 style="margin:0">Keyword gap opportunities</h3><span class="badge">Sample keywords</span></div>
+      <p class="muted">Keywords competitors rank for that your site is missing in this simulation, sorted by opportunity.</p>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div><label for="gapSearch">Filter keywords</label><input type="search" id="gapSearch" placeholder="Search gaps, e.g. pricing"></div>
+        <div><label for="gapSort">Sort by</label>
+          <select id="gapSort"><option value="opportunity">Opportunity score</option><option value="volume">Search volume</option><option value="difficulty">Easiest first</option></select></div>
+      </div>
+      <div class="table-scroll"><table id="gapTable"></table></div>
+      <p id="gapCount" class="muted"></p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h3>Saved analyses</h3>
+    <p class="muted" style="margin-bottom:16px">Stored only in this browser (localStorage). Load one to restore its domains and results.</p>
+    <div id="savedList"></div>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <h2>What the full app does</h2>
+  <p class="section-lead">A self-hosted Core PHP 8.3 + MySQL application — no framework, no Composer, cPanel-friendly.</p>
+  <div class="grid3">
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div><h3>Real page analysis</h3><p>SSRF-safe fetch of one public page per site: title, meta, headings, word count, links, image alt coverage, schema types and tech hints with evidence.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div><h3>Explainable scorecard</h3><p>A transparent 0–100 on-page score with per-signal evidence and identical definitions for every site — no black box.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h3>Content-gap keywords</h3><p>Enter or CSV-import keyword lists per site; the gap view shows what competitors cover that you do not.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg></div><h3>Snapshot history</h3><p>Every run is stored with change detection: title, meta, score, headings, schema and tech added or removed.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><h3>CSV exports</h3><p>Comparison and keyword-gap exports with spreadsheet formula-injection protection and ownership checks.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Secure by default</h3><p>CSRF protection, PDO prepared statements, hashed passwords, session hardening, rate limits and IDOR checks.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="pricing">
+  <h2>Simple sample pricing</h2>
+  <p class="section-lead">Sample prices for demonstration — no payment gateway is connected, so nothing can be purchased or charged in this build.</p>
+  <div class="grid3">
+    <div class="card price-card"><h3>Free</h3><p class="price">₹0<span>/month</span></p><ul><li>Guest quick check</li><li>2 projects</li><li>Manual re-analysis</li><li>Sample scorecard</li></ul><button class="btn btn-ghost plan-btn" data-plan="Free" type="button">Choose Free</button></div>
+    <div class="card price-card pop"><span class="pop-tag">Most popular</span><h3>Starter</h3><p class="price">₹999<span>/month</span></p><ul><li>Unlimited projects (sample)</li><li>Scheduled re-analysis via cron</li><li>Keyword-gap CSV import</li><li>CSV exports</li></ul><button class="btn btn-primary plan-btn" data-plan="Starter" type="button">Choose Starter</button></div>
+    <div class="card price-card"><h3>Business</h3><p class="price">₹2,499<span>/month</span></p><ul><li>Everything in Starter</li><li>Client reports (sample)</li><li>Licensed data API add-on when connected</li><li>Priority support (sample)</li></ul><button class="btn btn-ghost plan-btn" data-plan="Business" type="button">Choose Business</button></div>
+  </div>
+  <p id="planStatus" class="muted" role="status"></p>
+</section>
+
+<section class="wrap" id="faq">
+  <h2>FAQ &amp; honest limits</h2>
+  <p class="section-lead">What this demo simulates, and what the full app needs from you.</p>
+  <div class="faq-item"><button class="faq-q" type="button">Are the traffic, keyword and backlink numbers real?<span>+</span></button><div class="faq-a">No. In this browser demo they are deterministic sample estimates generated from the domain names, clearly labeled “Sample”. Real figures require a licensed third-party data API connected server-side with your own key — the full app never invents them.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">What does the full PHP app actually fetch?<span>+</span></button><div class="faq-a">One public page per site, fetched politely with timeouts and SSRF protection: title, meta description, headings, word count, internal/external links, image alt coverage, schema types, response headers and tech hints with evidence.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">Where do keyword gaps come from in the full app?<span>+</span></button><div class="faq-a">Only from keyword lists you enter or CSV-import per site. The gap is what at least one competitor has that your site lacks. Volumes and positions are exactly what you supply.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">Can I buy a plan here?<span>+</span></button><div class="faq-a">No. Pricing is sample pricing and no payment gateway is connected. Choosing a plan in this demo only records your preference in this browser.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">How do I run the full app?<span>+</span></button><div class="faq-a">Clone the GitHub repo, then either run the labeled SQLite demo with <code>php -S localhost:8225 -t public</code> or install on PHP 8.3 + MySQL hosting via the included installer. See the README for step-by-step instructions.</div></div>
+</section>
+</main>
+
+<footer><div class="wrap footer-in">
+  <span>Competitor Website Analyzer — Core PHP 8.3 + MySQL. Built by Shubham Bagde.</span>
+  <span><a href="#tool">Live Tool</a> · <a href="#pricing">Pricing</a> · <a href="https://github.com/shubhamgautambagde/competitor-website-analyzer" target="_blank" rel="noopener">GitHub</a></span>
+</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const COLORS=["#22d3ee","#818cf8","#fbbf24","#fb7185","#a3e635","#f472b6"];
+let analysis=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3400);}
+function cleanDomain(v){return (v||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split("/")[0].split("?")[0];}
+function validDomain(d){return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d);}
+function seed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seedNum){let s=seedNum||1;return()=>{s=Math.imul(s^s>>>15,2246822519);s^=s>>>13;return((s>>>0)%100000)/100000;};}
+function fmt(n){return Math.round(n).toLocaleString("en-IN");}
+function metricsFor(domain,isYou){
+  const r=rng(seed(domain));
+  const traffic=Math.round(4000+r()*240000);
+  return {domain,you:!!isYou,traffic,keywords:Math.round(300+r()*28000),backlinks:Math.round(800+r()*180000),
+    refDomains:Math.round(60+r()*9000),authority:Math.round(18+r()*74),content:Math.round(35+r()*63),speed:Math.round(30+r()*68)};
+}
+const GAP_TEMPLATES=["best {s} alternatives","{s} pricing plans","{s} reviews","cheap {s} service","{s} vs competitors","how to choose {s}","{s} for small business","{s} features checklist","{s} free trial","top {s} providers","{s} case studies","{s} support guide","{s} integrations","{s} discount offers","{s} beginner guide","{s} comparison chart"];
+function gapKeywords(own,comps){
+  const stem=own.split(".")[0].replace(/-/g," ");
+  const r=rng(seed(own+"|gap"));
+  return GAP_TEMPLATES.map((t,i)=>{
+    const volume=Math.round(120+r()*18000), difficulty=Math.round(8+r()*84);
+    const coveredBy=comps.filter((c,j)=>((seed(c+i*7)%10)>2)).length||1;
+    return {keyword:t.replace("{s}",stem),volume,difficulty,coveredBy,
+      bestPosition:1+Math.floor(r()*18),opportunity:Math.round((Math.log10(volume+10)*22)+(100-difficulty)*0.55+coveredBy*6)};
+  }).sort((a,b)=>b.opportunity-a.opportunity);
+}
+function competitorInputs(){return $$("#compList input").map(i=>cleanDomain(i.value)).filter(Boolean);}
+function addCompetitor(value=""){
+  const list=$("#compList");
+  if(list.children.length>=5){toast("Demo limit: up to 5 competitors.");return false;}
+  const row=document.createElement("div");row.className="comp-row";
+  const input=document.createElement("input");input.type="text";input.placeholder="competitor.example";input.value=value;input.setAttribute("aria-label","Competitor domain");
+  const rm=document.createElement("button");rm.type="button";rm.className="btn btn-danger btn-sm";rm.textContent="Remove";
+  rm.addEventListener("click",()=>{if(list.children.length<=1){toast("Keep at least one competitor.");return;}row.remove();toast("Competitor removed.");});
+  row.append(input,rm);list.appendChild(row);return true;
+}
+function renderAnalysis(){
+  if(!analysis)return;
+  $("#results").hidden=false;
+  const sites=analysis.sites, maxT=Math.max(...sites.map(s=>s.traffic)), total=sites.reduce((a,s)=>a+s.traffic,0);
+  $("#trafficBars").innerHTML=sites.map((s,i)=>`<div class="bar-row"><span title="${s.domain}">${s.domain.split(".")[0]}${s.you?" (you)":""}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(3,s.traffic/maxT*100)}%;background:${COLORS[i%COLORS.length]}"></div></div><b>${fmt(s.traffic)}</b></div>`).join("");
+  let acc=0;const stops=sites.map((s,i)=>{const from=acc/total*360;acc+=s.traffic;return `${COLORS[i%COLORS.length]} ${from}deg ${acc/total*360}deg`;}).join(",");
+  $("#donut").style.background=`conic-gradient(${stops})`;
+  const you=sites[0];
+  $("#donutHole").innerHTML=`<span><b style="color:var(--text);font-size:1.25rem">${(you.traffic/total*100).toFixed(1)}%</b><br>your share (sample)</span>`;
+  $("#donutLegend").innerHTML=sites.map((s,i)=>`<li><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span>${s.domain}${s.you?" (you)":""} — ${(s.traffic/total*100).toFixed(1)}%</li>`).join("");
+  const cols=[["traffic","Traffic / mo"],["keywords","Keywords"],["backlinks","Backlinks"],["refDomains","Ref. domains"],["authority","Authority"],["content","Content score"],["speed","Speed score"]];
+  const best={};cols.forEach(([k])=>best[k]=Math.max(...sites.map(s=>s[k])));
+  $("#compareTable").innerHTML=`<thead><tr><th>Domain</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`+
+    sites.map(s=>`<tr><td><strong>${s.domain}</strong>${s.you?'<span class="you-tag">YOU</span>':""}</td>${cols.map(([k])=>`<td class="${s[k]===best[k]?"best":""}">${fmt(s[k])}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  renderGaps();
+  $("#toolStatus").textContent=`Sample analysis ready: ${you.domain} vs ${sites.length-1} competitor(s). Metrics are simulated — connect a licensed data API in the full app for real figures.`;
+}
+function renderGaps(){
+  if(!analysis)return;
+  const q=$("#gapSearch").value.trim().toLowerCase(), sort=$("#gapSort").value;
+  let rows=analysis.gaps.filter(g=>g.keyword.includes(q));
+  rows=[...rows].sort((a,b)=>sort==="volume"?b.volume-a.volume:sort==="difficulty"?a.difficulty-b.difficulty:b.opportunity-a.opportunity);
+  const pill=d=>d<35?'<span class="pill pill-easy">Easy</span>':d<65?'<span class="pill pill-med">Medium</span>':'<span class="pill pill-hard">Hard</span>';
+  $("#gapTable").innerHTML=`<thead><tr><th>Keyword (sample)</th><th>Volume</th><th>Difficulty</th><th>Competitors ranking</th><th>Best rival position</th><th>Opportunity</th></tr></thead><tbody>`+
+    (rows.length?rows.map(g=>`<tr><td>${g.keyword}</td><td>${fmt(g.volume)}</td><td>${g.difficulty} ${pill(g.difficulty)}</td><td>${g.coveredBy}</td><td>#${g.bestPosition}</td><td><strong>${g.opportunity}</strong></td></tr>`).join(""):'<tr><td colspan="6" style="text-align:left">No keyword gaps match your filter.</td></tr>')+"</tbody>";
+  $("#gapCount").textContent=`Showing ${rows.length} of ${analysis.gaps.length} sample keyword gaps.`;
+}
+function runAnalysis(announce=true){
+  const own=cleanDomain($("#ownDomain").value), comps=[...new Set(competitorInputs())].filter(c=>c!==own);
+  if(!validDomain(own)){toast("Enter a valid domain for your site, e.g. yourstore.example");$("#ownDomain").focus();return false;}
+  if(!comps.length||comps.some(c=>!validDomain(c))){toast("Enter at least one valid competitor domain.");return false;}
+  analysis={own,competitors:comps,createdAt:new Date().toISOString(),
+    sites:[metricsFor(own,true),...comps.map(c=>metricsFor(c,false))],gaps:gapKeywords(own,comps),sample:true};
+  try{localStorage.setItem("cwa_last",JSON.stringify({own,competitors:comps}));}catch(e){}
+  renderAnalysis();
+  if(announce)toast("Sample analysis complete — scroll to compare results.");
+  return true;
+}
+function loadSample(announce=true){
+  $("#ownDomain").value="yourstore.example";
+  $("#compList").innerHTML="";
+  ["rivalone.example","rivaltwo.example","rivalthree.example"].forEach(addCompetitor);
+  runAnalysis(false);if(announce)toast("Sample analysis loaded (fictional domains, sample metrics).");
+}
+function savedAll(){try{return JSON.parse(localStorage.getItem("cwa_saved")||"[]");}catch(e){return[];}}
+function renderSaved(){
+  const items=savedAll(), box=$("#savedList");
+  if(!items.length){box.innerHTML='<div class="empty">No saved analyses yet. Run an analysis, then choose “Save analysis”.</div>';return;}
+  box.innerHTML="";
+  items.forEach((it,idx)=>{
+    const div=document.createElement("div");div.className="saved-item";
+    div.innerHTML=`<div><strong>${it.own}</strong> vs ${it.competitors.join(", ")}<small>Saved ${new Date(it.savedAt).toLocaleString("en-IN")} · sample metrics</small></div>`;
+    const btns=document.createElement("div");btns.style.display="flex";btns.style.gap="8px";
+    const load=document.createElement("button");load.className="btn btn-ghost btn-sm";load.textContent="Load";
+    load.addEventListener("click",()=>{$("#ownDomain").value=it.own;$("#compList").innerHTML="";it.competitors.forEach(addCompetitor);runAnalysis(false);toast("Saved analysis loaded.");document.querySelector("#tool").scrollIntoView({behavior:"smooth"});});
+    const del=document.createElement("button");del.className="btn btn-danger btn-sm";del.textContent="Delete";
+    del.addEventListener("click",()=>{const a=savedAll();a.splice(idx,1);localStorage.setItem("cwa_saved",JSON.stringify(a));renderSaved();toast("Saved analysis deleted.");});
+    btns.append(load,del);div.appendChild(btns);box.appendChild(div);
+  });
+}
+function download(name,content,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function ensureAnalysis(){if(!analysis&&!runAnalysis(false)){return false;}return true;}
+$("#analyzeBtn").addEventListener("click",()=>runAnalysis(true));
+$("#sampleBtn").addEventListener("click",loadSample);
+$("#heroSampleBtn").addEventListener("click",()=>{loadSample();document.querySelector("#tool").scrollIntoView({behavior:"smooth"});});
+$("#addCompBtn").addEventListener("click",()=>{if(addCompetitor())toast("Competitor field added.");});
+$("#gapSearch").addEventListener("input",renderGaps);
+$("#gapSort").addEventListener("change",renderGaps);
+$("#saveBtn").addEventListener("click",()=>{
+  if(!ensureAnalysis())return;
+  const items=savedAll();items.unshift({own:analysis.own,competitors:analysis.competitors,savedAt:new Date().toISOString()});
+  localStorage.setItem("cwa_saved",JSON.stringify(items.slice(0,20)));renderSaved();toast("Analysis saved in this browser.");
+});
+$("#exportCsvBtn").addEventListener("click",()=>{
+  if(!ensureAnalysis())return;
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const lines=[["domain","is_you","traffic_sample","keywords_sample","backlinks_sample","referring_domains_sample","authority_sample","content_score_sample","speed_score_sample"].join(",")];
+  analysis.sites.forEach(s=>lines.push([esc(s.domain),s.you?"yes":"no",s.traffic,s.keywords,s.backlinks,s.refDomains,s.authority,s.content,s.speed].join(",")));
+  lines.push("",["keyword_gap_sample","volume","difficulty","competitors_ranking","best_rival_position","opportunity"].join(","));
+  analysis.gaps.forEach(g=>lines.push([esc(g.keyword),g.volume,g.difficulty,g.coveredBy,g.bestPosition,g.opportunity].join(",")));
+  download("competitor-analysis-sample.csv",lines.join("\n"),"text/csv");toast("CSV exported (sample data).");
+});
+$("#exportJsonBtn").addEventListener("click",()=>{
+  if(!ensureAnalysis())return;
+  download("competitor-analysis-sample.json",JSON.stringify(analysis,null,2),"application/json");toast("JSON exported (sample data).");
+});
+$("#resetBtn").addEventListener("click",()=>{
+  analysis=null;$("#results").hidden=true;$("#ownDomain").value="";$("#compList").innerHTML="";addCompetitor();addCompetitor();
+  $("#toolStatus").textContent="Reset. Enter your domain and competitors, or load the sample data.";toast("Tool reset.");
+});
+$$(".plan-btn").forEach(b=>b.addEventListener("click",()=>{
+  localStorage.setItem("cwa_plan",b.dataset.plan);
+  $("#planStatus").textContent=`${b.dataset.plan} selected in this demo browser. Sample pricing only — no checkout or charge exists in this build.`;
+  toast(`${b.dataset.plan} plan selected (demo only, no payment).`);
+}));
+$$(".faq-q").forEach(q=>q.addEventListener("click",()=>{
+  const item=q.parentElement, open=item.classList.toggle("open");
+  q.querySelector("span").textContent=open?"−":"+";
+}));
+const menuBtn=$("#menuBtn"),navLinks=$("#navLinks");
+menuBtn.addEventListener("click",()=>{const open=navLinks.classList.toggle("open");menuBtn.setAttribute("aria-expanded",open);});
+navLinks.addEventListener("click",e=>{if(e.target.tagName==="A"){navLinks.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}});
+/* init */
+(function init(){
+  let restored=false;
+  try{const last=JSON.parse(localStorage.getItem("cwa_last")||"null");
+    if(last&&last.own){$("#ownDomain").value=last.own;(last.competitors||[]).forEach(addCompetitor);restored=runAnalysis(false);}}catch(e){}
+  if(!restored){addCompetitor();addCompetitor();loadSample(false);}
+  const plan=localStorage.getItem("cwa_plan");
+  if(plan)$("#planStatus").textContent=`${plan} selected in this demo browser. Sample pricing only — no checkout or charge exists in this build.`;
+  renderSaved();
+})();
+/* headless self-test: open with #selftest */
+if(location.hash==="#selftest"){
+  const keep={};["cwa_saved","cwa_last","cwa_plan"].forEach(k=>keep[k]=localStorage.getItem(k));
+  const out=[];const ok=(n,c)=>out.push((c?"PASS ":"FAIL ")+n);
+  try{
+    loadSample();ok("sample analysis renders table",!!document.querySelector("#compareTable tbody tr"));
+    ok("traffic bars rendered",document.querySelectorAll("#trafficBars .bar-row").length===4);
+    ok("donut share rendered",$("#donutHole").textContent.includes("%"));
+    ok("keyword gaps rendered",document.querySelectorAll("#gapTable tbody tr").length>5);
+    $("#gapSearch").value="pricing";renderGaps();ok("gap filter works",$("#gapCount").textContent.includes("Showing 1"));
+    $("#gapSearch").value="";$("#gapSort").value="volume";renderGaps();ok("gap sort works",document.querySelectorAll("#gapTable tbody tr").length>5);
+    const before=document.querySelectorAll("#compList .comp-row").length;addCompetitor("extra.example");
+    ok("add competitor works",document.querySelectorAll("#compList .comp-row").length===before+1);
+    document.querySelector("#compList .comp-row:last-child button").click();
+    ok("remove competitor works",document.querySelectorAll("#compList .comp-row").length===before);
+    $("#ownDomain").value="mysite.example";ok("custom analysis runs",runAnalysis(false)&&analysis.own==="mysite.example");
+    $("#saveBtn").click();ok("save to localStorage works",savedAll().length>0&&!!document.querySelector("#savedList .saved-item"));
+    document.querySelector("#savedList .saved-item button").click();ok("load saved works",$("#ownDomain").value==="mysite.example");
+    document.querySelectorAll("#savedList .saved-item button")[1].click();ok("delete saved works",savedAll().length===0);
+    ok("csv export data builds",analysis.sites.length>=2&&analysis.gaps.length>0);
+    document.querySelector(".plan-btn[data-plan='Starter']").click();ok("plan select works",localStorage.getItem("cwa_plan")==="Starter");
+    document.querySelector(".faq-q").click();ok("faq accordion works",document.querySelector(".faq-item").classList.contains("open"));
+    menuBtn.click();ok("mobile menu toggles",navLinks.classList.contains("open"));menuBtn.click();
+    $("#resetBtn").click();ok("reset works",$("#results").hidden===true);
+    ok("no password fields",!document.querySelector("input[type=password]"));
+  }catch(e){out.push("FAIL exception "+e.message);}
+  ["cwa_saved","cwa_last","cwa_plan"].forEach(k=>keep[k]===null?localStorage.removeItem(k):localStorage.setItem(k,keep[k]));
+  const pre=document.createElement("pre");pre.id="selftest-results";pre.textContent=out.join("\n");document.body.appendChild(pre);
+  document.title="SELFTEST "+out.filter(x=>x.startsWith("PASS")).length+"/"+out.length;
+}
+</script>
+</body>
+</html>

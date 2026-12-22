@@ -1,0 +1,6 @@
+# Point your domain/subdomain document root at public/ if possible.
+# If you must serve from the project root, this rewrites into public/.
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]
+Options -Indexes
